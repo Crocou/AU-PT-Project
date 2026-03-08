@@ -248,7 +248,7 @@ function sendWeeklyReport() {
   } catch (e) { /* skip */ }
 
   // 제목 & 발송
-  const subject = `${CONFIG.emailSubject.weekly} ${new Date().getFullYear()}년 ${weekNum}주차 — 공고 ${jobStats.total}건, 업데이트 ${officialUpdates.length}건, 알림 ${weekAlerts.length}건`;
+  const subject = `${CONFIG.emailSubject.weekly} ${new Date().getFullYear()}년 ${new Date().getMonth() + 1}월 ${weekNum}주차 — 공고 ${jobStats.total}건, 업데이트 ${officialUpdates.length}건, 알림 ${weekAlerts.length}건`;
   const html = emailWrapper_(`위클리 리포트 — ${weekNum}주차`, body);
 
   sendEmail_(subject, html);
@@ -259,14 +259,11 @@ function sendWeeklyReport() {
 
 
 /**
- * 현재 연도의 주차 계산
+ * 현재 월 기준 주차 계산 (1일~7일=1주, 8일~14일=2주, ...)
  */
 function getWeekNumber_() {
   const now = new Date();
-  const start = new Date(now.getFullYear(), 0, 1);
-  const diff = now - start;
-  const oneWeek = 604800000;
-  return Math.ceil(((diff / oneWeek) + start.getDay() + 1) / 1);
+  return Math.ceil(now.getDate() / 7);
 }
 
 

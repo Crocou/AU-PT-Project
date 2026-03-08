@@ -9,6 +9,26 @@
  */
 
 /**
+ * 차트용 날짜 레이블 포맷 (MM-DD)
+ * Date 객체와 문자열 모두 처리
+ */
+function chartDateLabel_(dateVal) {
+  if (dateVal instanceof Date) {
+    var m = dateVal.getMonth() + 1;
+    var d = dateVal.getDate();
+    return (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d;
+  }
+  var s = String(dateVal);
+  // yyyy-MM-dd 형식이면 MM-DD만 추출
+  if (s.length >= 10 && s.charAt(4) === "-") {
+    return s.substring(5, 10);
+  }
+  // 그 외: 최대 5자만
+  return s.substring(0, 5);
+}
+
+
+/**
  * 환율 추이 라인 차트 URL 생성
  * @param {Array} rateData — [[날짜, 환율, 변동, 변동률], ...]
  * @returns {string} 차트 이미지 URL
@@ -18,7 +38,7 @@ function createRateChartUrl_(rateData) {
 
   // 최대 30일 데이터
   const data = rateData.slice(-30);
-  const labels = data.map(r => String(r[0]).substring(5)); // MM-DD
+  const labels = data.map(r => chartDateLabel_(r[0]));
   const values = data.map(r => Number(r[1]));
 
   const config = {
@@ -149,7 +169,15 @@ function createBiAnnualChartUrl_(rateData, jobMonthlyData) {
   // 월별 평균 환율 계산
   const rateByMonth = {};
   for (const row of rateData) {
-    const monthKey = String(row[0]).substring(0, 7);
+    var dateVal = row[0];
+    var monthKey;
+    if (dateVal instanceof Date) {
+      var y = dateVal.getFullYear();
+      var m = dateVal.getMonth() + 1;
+      monthKey = y + "-" + (m < 10 ? "0" : "") + m;
+    } else {
+      monthKey = String(dateVal).substring(0, 7);
+    }
     if (!rateByMonth[monthKey]) rateByMonth[monthKey] = [];
     rateByMonth[monthKey].push(Number(row[1]));
   }
